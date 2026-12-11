@@ -1,5 +1,7 @@
 # DukanDost — Smart Kirana Assistant for Bharat 🇮🇳
 
+**▶ Live demo: https://dukandost.onrender.com** — open it, tap **Billing**, add items, save a bill; dashboard & stock update instantly. Hindi toggle top-right.
+
 **Rack It Up 2026** (48-hour online hackathon) • Theme: **Local Business & Commerce**
 Built by **Naman Katiyar** (solo team `namankatiyar120`)
 
