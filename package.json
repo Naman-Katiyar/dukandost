@@ -1,0 +1,1 @@
+{"dependencies":{"express":"^4.19.2"},"description":"DukanDost — Smart Kirana Assistant for Bharat. Inventory, billing, udhaar khata and AI insights for local stores.","engines":{"node":">=18"},"main":"server.js","name":"dukandost","scripts":{"start":"node server.js"},"version":"1.0.0"}

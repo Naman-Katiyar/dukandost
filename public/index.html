@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DukanDost — Smart Kirana Assistant for Bharat</title>
+<meta name="description" content="DukanDost helps India's kirana stores manage inventory, billing and udhaar khata with smart AI insights — in Hindi and English.">
+<style>
+:root{
+  --green:#0f6b3a; --green2:#128a4c; --green-soft:#e7f5ec;
+  --amber:#f59e0b; --amber-soft:#fef3d8;
+  --ink:#16211a; --muted:#5b6b60; --line:#e2eae4;
+  --bg:#f4f7f4; --card:#ffffff; --red:#d92d20; --red-soft:#fdecea;
+  --radius:14px; --shadow:0 2px 10px rgba(16,60,35,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,'Noto Sans',sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--green)}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit;font-size:15px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;width:100%}
+input:focus,select:focus{outline:2px solid var(--green2);border-color:transparent}
+label{font-size:13px;font-weight:600;color:var(--muted);display:block;margin:0 0 5px}
+.btn{display:inline-flex;align-items:center;gap:7px;background:var(--green);color:#fff;border:none;padding:10px 18px;border-radius:10px;font-size:15px;font-weight:600;transition:.15s}
+.btn:hover{background:var(--green2)}
+.btn.ghost{background:#fff;color:var(--green);border:1.5px solid var(--green)}
+.btn.ghost:hover{background:var(--green-soft)}
+.btn.amber{background:var(--amber);color:#3a2a00}
+.btn.small{padding:6px 12px;font-size:13px;border-radius:8px}
+.btn.danger{background:#fff;color:var(--red);border:1.5px solid #f3c2bd}
+header{background:linear-gradient(120deg,#0b4d2a,#128a4c);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+.logo{font-size:26px;font-weight:800;letter-spacing:.3px}
+.logo span{color:#ffd166}
+.tagline{font-size:13px;opacity:.9}
+.head-right{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.langbtn{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);padding:6px 12px;border-radius:20px;font-size:13px;font-weight:600}
+.langbtn.active{background:#ffd166;color:#3a2a00;border-color:#ffd166}
+nav{display:flex;gap:6px;padding:12px 20px 0;flex-wrap:wrap}
+.tab{background:#fff;border:1.5px solid var(--line);padding:9px 16px;border-radius:20px;font-size:14px;font-weight:600;color:var(--muted)}
+.tab.active{background:var(--green);color:#fff;border-color:var(--green)}
+main{max-width:1120px;margin:0 auto;padding:18px 20px 60px}
+.view{display:none}.view.active{display:block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:16px}
+.kpi{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;border-top:4px solid var(--green)}
+.kpi.amber{border-top-color:var(--amber)}.kpi.red{border-top-color:var(--red)}
+.kpi .k-label{font-size:13px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.kpi .k-value{font-size:28px;font-weight:800;margin:4px 0 2px}
+.kpi .k-sub{font-size:13px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+.card h3{font-size:17px;margin-bottom:12px}
+.card h3 .sub{font-size:13px;color:var(--muted);font-weight:400}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.4px;padding:8px 6px;border-bottom:2px solid var(--line)}
+td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.badge{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:700}
+.badge.low{background:var(--red-soft);color:var(--red)}
+.badge.ok{background:var(--green-soft);color:var(--green)}
+.badge.warn{background:var(--amber-soft);color:#8a5a00}
+.qtybtn{width:28px;height:28px;border-radius:8px;border:1.5px solid var(--line);background:#fff;font-size:16px;font-weight:700;line-height:1}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.toolbar .grow{flex:1;min-width:180px}
+.insight{display:flex;gap:12px;padding:12px;border-radius:12px;margin-bottom:10px;background:var(--green-soft)}
+.insight.warn{background:var(--amber-soft)}.insight.alert{background:var(--red-soft)}
+.insight .ic{font-size:22px}
+.insight b{display:block;font-size:15px}
+.insight p{font-size:14px;color:#33463a}
+.bill{background:#fff;border:2px dashed var(--line);border-radius:12px;padding:16px;font-size:14px}
+.bill .row{display:flex;justify-content:space-between;padding:3px 0}
+.bill .total{border-top:2px solid var(--ink);margin-top:8px;padding-top:8px;font-size:17px;font-weight:800}
+.empty{text-align:center;color:var(--muted);padding:24px;font-size:15px}
+.hero{background:linear-gradient(120deg,#0b4d2a,#128a4c);color:#fff;border-radius:var(--radius);padding:26px;margin-bottom:16px}
+.hero h1{font-size:30px;margin-bottom:8px}
+.hero p{font-size:16px;opacity:.95;max-width:720px;line-height:1.55}
+.hero .cta{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.feat{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+.feat .ic{font-size:30px}.feat h4{margin:8px 0 5px;font-size:16px}.feat p{font-size:14px;color:var(--muted);line-height:1.5}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#16211a;color:#fff;padding:12px 22px;border-radius:12px;font-size:15px;font-weight:600;display:none;z-index:50;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.modal-bg{position:fixed;inset:0;background:rgba(10,30,18,.5);display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
+.modal{background:#fff;border-radius:16px;max-width:440px;width:100%;padding:22px;max-height:90vh;overflow:auto}
+.modal h3{margin-bottom:14px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:24px}
+canvas{width:100%;height:180px}
+.wa{background:#25d366;color:#06351a;border:none;padding:6px 12px;border-radius:8px;font-size:13px;font-weight:700;text-decoration:none;display:inline-block}
+@media print{header,nav,.no-print{display:none!important}.bill{border:none}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="logo">Dukan<span>Dost</span></div>
+    <div class="tagline" id="tagline">Smart Kirana Assistant for Bharat</div>
+  </div>
+  <div class="head-right">
+    <button class="langbtn active" id="langEn" onclick="setLang('en')">English</button>
+    <button class="langbtn" id="langHi" onclick="setLang('hi')">हिन्दी</button>
+    <button class="btn amber small" onclick="resetDemo()" id="resetBtn">Reset Demo Data</button>
+  </div>
+</header>
+
+<nav>
+  <button class="tab active" data-view="home" onclick="showView('home',this)">🏠 <span data-i18n="home">Home</span></button>
+  <button class="tab" data-view="dash" onclick="showView('dash',this)">📊 <span data-i18n="dashboard">Dashboard</span></button>
+  <button class="tab" data-view="stock" onclick="showView('stock',this)">📦 <span data-i18n="stock">Stock</span></button>
+  <button class="tab" data-view="billing" onclick="showView('billing',this)">🧾 <span data-i18n="billing">Billing</span></button>
+  <button class="tab" data-view="khata" onclick="showView('khata',this)">📒 <span data-i18n="khata">Udhaar Khata</span></button>
+  <button class="tab" data-view="ai" onclick="showView('ai',this)">🤖 <span data-i18n="ai">AI Dost</span></button>
+</nav>
+
+<main>
+<!-- HOME -->
+<section class="view active" id="view-home">
+  <div class="hero">
+    <h1 id="heroTitle">India's kirana stores, now smart.</h1>
+    <p id="heroText">12 million+ local stores still run on paper khata and memory. DukanDost gives every dukandar a free digital dost — stock tracking, instant GST bills, udhaar reminders on WhatsApp, and AI tips on what to reorder and when. No training needed. Works in Hindi and English.</p>
+    <div class="cta">
+      <button class="btn amber" onclick="showView('dash',document.querySelector('[data-view=dash]'))" id="heroCta1">Open Live Dashboard →</button>
+      <button class="btn ghost" onclick="showView('billing',document.querySelector('[data-view=billing]'))" id="heroCta2">Try Billing</button>
+    </div>
+  </div>
+  <div class="feats">
+    <div class="feat"><div class="ic">📦</div><h4 data-i18n="f1t">Smart Stock</h4><p data-i18n="f1p">Know exactly what is in your shop. Low-stock alerts before items finish, so no customer goes back empty-handed.</p></div>
+    <div class="feat"><div class="ic">🧾</div><h4 data-i18n="f2t">Instant GST Bill</h4><p data-i18n="f2p">Tap items, get a clean bill with CGST/SGST split in seconds. Print it or save it — stock updates automatically.</p></div>
+    <div class="feat"><div class="ic">📒</div><h4 data-i18n="f3t">Udhaar Khata</h4><p data-i18n="f3p">Digital credit book. See who owes how much, and send a polite WhatsApp reminder in one tap.</p></div>
+    <div class="feat"><div class="ic">🤖</div><h4 data-i18n="f4t">AI Dost Tips</h4><p data-i18n="f4p">Your AI dost watches sales and tells you what to reorder, which items earn less, and what festival demand is coming.</p></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3 id="howTitle">How it works — 30 second demo</h3>
+    <p style="font-size:15px;line-height:1.7" id="howText">1) Open the <b>Dashboard</b> to see today's sales and alerts. &nbsp; 2) Go to <b>Billing</b>, add items to cart and generate a bill — stock drops automatically. &nbsp; 3) Check <b>AI Dost</b> for reorder suggestions. &nbsp; 4) In <b>Udhaar Khata</b>, tap the WhatsApp button to remind a customer. Everything saves on this device automatically.</p>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section class="view" id="view-dash">
+  <div class="kpis">
+    <div class="kpi"><div class="k-label" data-i18n="todaySales">Today's Sales</div><div class="k-value" id="kSales">₹0</div><div class="k-sub" id="kSalesSub"></div></div>
+    <div class="kpi"><div class="k-label" data-i18n="todayProfit">Today's Profit</div><div class="k-value" id="kProfit">₹0</div><div class="k-sub" data-i18n="profitSub">after item cost</div></div>
+    <div class="kpi red"><div class="k-label" data-i18n="lowStock">Low Stock Items</div><div class="k-value" id="kLow">0</div><div class="k-sub" data-i18n="lowSub">5 or fewer pieces left</div></div>
+    <div class="kpi amber"><div class="k-label" data-i18n="udhaarPending">Udhaar Pending</div><div class="k-value" id="kUdhaar">₹0</div><div class="k-sub" id="kUdhaarSub"></div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3><span data-i18n="last7">Last 7 Days Sales</span> <span class="sub">(₹)</span></h3><canvas id="chart" width="520" height="180"></canvas></div>
+    <div class="card"><h3 data-i18n="aiTop">🤖 AI Dost — Top Tips</h3><div id="dashInsights"></div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3 data-i18n="lowList">⚠️ Reorder Soon</h3><div id="lowList"></div></div>
+    <div class="card"><h3 data-i18n="recentBills">🧾 Recent Bills</h3><div id="recentBills"></div></div>
+  </div>
+</section>
+
+<!-- STOCK -->
+<section class="view" id="view-stock">
+  <div class="card">
+    <h3 data-i18n="addItem">➕ Add New Item</h3>
+    <div class="formgrid">
+      <div><label data-i18n="itemName">Item name</label><input id="pName" placeholder="e.g. Tata Salt 1kg"></div>
+      <div><label data-i18n="category">Category</label><select id="pCat"><option>Groceries</option><option>Dairy</option><option>Snacks</option><option>Beverages</option><option>Household</option><option>Personal Care</option></select></div>
+      <div><label data-i18n="sellPrice">Selling price (₹)</label><input id="pPrice" type="number" min="0" step="0.5" placeholder="28"></div>
+      <div><label data-i18n="costPrice">Cost price (₹)</label><input id="pCost" type="number" min="0" step="0.5" placeholder="24"></div>
+      <div><label data-i18n="stockQty">Stock (pieces)</label><input id="pStock" type="number" min="0" placeholder="50"></div>
+      <div><button class="btn" onclick="addProduct()" data-i18n="addBtn">Add Item</button></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="toolbar">
+      <div class="grow"><input id="stockSearch" placeholder="🔍 Search items..." oninput="renderStock()"></div>
+      <select id="stockFilter" onchange="renderStock()" style="width:auto"><option value="all">All items</option><option value="low">Low stock only</option></select>
+    </div>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th data-i18n="item">Item</th><th data-i18n="category">Category</th><th data-i18n="price">Price</th><th data-i18n="margin">Margin</th><th data-i18n="stockCol">Stock</th><th data-i18n="status">Status</th><th></th></tr></thead>
+      <tbody id="stockBody"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- BILLING -->
+<section class="view" id="view-billing">
+  <div class="grid2">
+    <div class="card">
+      <h3 data-i18n="makeBill">🧾 Make a Bill</h3>
+      <div class="toolbar"><div class="grow"><input id="billSearch" placeholder="🔍 Search item to add..." oninput="renderBillItems()"></div></div>
+      <div id="billItems" style="max-height:420px;overflow:auto"></div>
+    </div>
+    <div class="card">
+      <h3 data-i18n="currentBill">Current Bill</h3>
+      <div class="bill" id="billBox"></div>
+      <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap" class="no-print">
+        <button class="btn" onclick="saveBill()" data-i18n="saveBill">✅ Save Bill &amp; Sell</button>
+        <button class="btn ghost" onclick="window.print()" data-i18n="printBill">🖨️ Print</button>
+        <button class="btn danger" onclick="clearCart()" data-i18n="clear">Clear</button>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-top:10px" data-i18n="billNote">GST 5% included in price, split as CGST 2.5% + SGST 2.5%. Saving a bill reduces stock automatically.</p>
+    </div>
+  </div>
+</section>
+
+<!-- KHATA -->
+<section class="view" id="view-khata">
+  <div class="card">
+    <h3 data-i18n="addCustomer">➕ Add Customer / Udhaar</h3>
+    <div class="formgrid">
+      <div><label data-i18n="custName">Customer name</label><input id="cName" placeholder="e.g. Ramesh Gupta"></div>
+      <div><label data-i18n="phone">Mobile (10 digit)</label><input id="cPhone" placeholder="9876543210" maxlength="10"></div>
+      <div><label data-i18n="amount">Udhaar amount (₹)</label><input id="cAmt" type="number" min="0" placeholder="500"></div>
+      <div><button class="btn" onclick="addCustomer()" data-i18n="addBtn2">Add</button></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3><span data-i18n="khataList">📒 Udhaar Khata</span> <span class="sub" id="khataTotal"></span></h3>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th data-i18n="customer">Customer</th><th data-i18n="phone">Mobile</th><th data-i18n="pending">Pending</th><th data-i18n="since">Since</th><th data-i18n="actions">Actions</th></tr></thead>
+      <tbody id="khataBody"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- AI -->
+<section class="view" id="view-ai">
+  <div class="card">
+    <h3 data-i18n="aiTitle">🤖 AI Dost — Smart Tips for Your Dukan</h3>
+    <p style="font-size:14px;color:var(--muted);margin-bottom:14px" data-i18n="aiSub">AI Dost studies your stock, sales speed, margins and pending udhaar — then gives simple, practical advice. Tips update live as you sell.</p>
+    <div id="aiInsights"></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3 data-i18n="topSellers">🏆 Top Sellers</h3><div id="topSellers"></div></div>
+    <div class="card"><h3 data-i18n="slowMovers">🐢 Slow Movers (dead stock risk)</h3><div id="slowMovers"></div></div>
+  </div>
+</section>
+</main>
+
+<footer>DukanDost — built for Rack It Up 2026 • Theme: Local Business &amp; Commerce • Made for Bharat's dukandars 🇮🇳</footer>
+<div class="toast" id="toast"></div>
+<div class="modal-bg" id="modalBg"><div class="modal" id="modalBox"></div></div>
+<script>
+// ---------- i18n ----------
+const I18N = {
+  en:{home:'Home',dashboard:'Dashboard',stock:'Stock',billing:'Billing',khata:'Udhaar Khata',ai:'AI Dost',
+  todaySales:"Today's Sales",todayProfit:"Today's Profit",profitSub:'after item cost',lowStock:'Low Stock Items',lowSub:'5 or fewer pieces left',udhaarPending:'Udhaar Pending',
+  last7:'Last 7 Days Sales',aiTop:'🤖 AI Dost — Top Tips',lowList:'⚠️ Reorder Soon',recentBills:'🧾 Recent Bills',
+  addItem:'➕ Add New Item',itemName:'Item name',category:'Category',sellPrice:'Selling price (₹)',costPrice:'Cost price (₹)',stockQty:'Stock (pieces)',addBtn:'Add Item',
+  item:'Item',price:'Price',margin:'Margin',stockCol:'Stock',status:'Status',
+  makeBill:'🧾 Make a Bill',currentBill:'Current Bill',saveBill:'✅ Save Bill & Sell',printBill:'🖨️ Print',clear:'Clear',
+  billNote:'GST 5% included in price, split as CGST 2.5% + SGST 2.5%. Saving a bill reduces stock automatically.',
+  addCustomer:'➕ Add Customer / Udhaar',custName:'Customer name',phone:'Mobile (10 digit)',amount:'Udhaar amount (₹)',addBtn2:'Add',
+  khataList:'📒 Udhaar Khata',customer:'Customer',pending:'Pending',since:'Since',actions:'Actions',
+  aiTitle:'🤖 AI Dost — Smart Tips for Your Dukan',aiSub:'AI Dost studies your stock, sales speed, margins and pending udhaar — then gives simple, practical advice. Tips update live as you sell.',
+  topSellers:'🏆 Top Sellers',slowMovers:'🐢 Slow Movers (dead stock risk)',f1t:'Smart Stock',f1p:'Know exactly what is in your shop. Low-stock alerts before items finish, so no customer goes back empty-handed.',
+  f2t:'Instant GST Bill',f2p:'Tap items, get a clean bill with CGST/SGST split in seconds. Print it or save it — stock updates automatically.',
+  f3t:'Udhaar Khata',f3p:'Digital credit book. See who owes how much, and send a polite WhatsApp reminder in one tap.',
+  f4t:'AI Dost Tips',f4p:'Your AI dost watches sales and tells you what to reorder, which items earn less, and what festival demand is coming.'},
+  hi:{home:'होम',dashboard:'डैशबोर्ड',stock:'स्टॉक',billing:'बिलिंग',khata:'उधार खाता',ai:'AI दोस्त',
+  todaySales:'आज की बिक्री',todayProfit:'आज का मुनाफ़ा',profitSub:'लागत के बाद',lowStock:'कम स्टॉक वाले आइटम',lowSub:'5 या कम पीस बचे',udhaarPending:'बकाया उधार',
+  last7:'पिछले 7 दिन की बिक्री',aiTop:'🤖 AI दोस्त — मुख्य सलाह',lowList:'⚠️ जल्द मंगाएं',recentBills:'🧾 हाल के बिल',
+  addItem:'➕ नया आइटम जोड़ें',itemName:'आइटम का नाम',category:'श्रेणी',sellPrice:'बिक्री कीमत (₹)',costPrice:'लागत कीमत (₹)',stockQty:'स्टॉक (पीस)',addBtn:'आइटम जोड़ें',
+  item:'आइटम',price:'कीमत',margin:'मुनाफ़ा %',stockCol:'स्टॉक',status:'स्थिति',
+  makeBill:'🧾 बिल बनाएं',currentBill:'वर्तमान बिल',saveBill:'✅ बिल सेव करें',printBill:'🖨️ प्रिंट',clear:'साफ़ करें',
+  billNote:'GST 5% कीमत में शामिल है — CGST 2.5% + SGST 2.5%. बिल सेव करते ही स्टॉक अपने आप घट जाएगा.',
+  addCustomer:'➕ ग्राहक / उधार जोड़ें',custName:'ग्राहक का नाम',phone:'मोबाइल (10 अंक)',amount:'उधार राशि (₹)',addBtn2:'जोड़ें',
+  khataList:'📒 उधार खाता',customer:'ग्राहक',pending:'बकाया',since:'कब से',actions:'एक्शन',
+  aiTitle:'🤖 AI दोस्त — आपकी दुकान के लिए स्मार्ट सलाह',aiSub:'AI दोस्त आपके स्टॉक, बिक्री की गति, मुनाफ़े और बकाया उधार को देखकर आसान सलाह देता है. बिक्री के साथ सलाह बदलती रहती है.',
+  topSellers:'🏆 सबसे ज़्यादा बिकने वाले',slowMovers:'🐢 धीरे बिकने वाले (डेड स्टॉक का खतरा)',f1t:'स्मार्ट स्टॉक',f1p:'दुकान में क्या है, सब पता रहे. आइटम खत्म होने से पहले अलर्ट मिले, ताकि कोई ग्राहक खाली हाथ न लौटे.',
+  f2t:'तुरंत GST बिल',f2p:'आइटम चुनो, CGST/SGST के साथ साफ़ बिल तैयार. प्रिंट करो या सेव करो — स्टॉक अपने आप अपडेट होगा.',
+  f3t:'उधार खाता',f3p:'डिजिटल उधार बही. किसका कितना बकाया है, सब दिखे — और एक टैप में WhatsApp पर विनम्र याद दिलाएं.',
+  f4t:'AI दोस्त की सलाह',f4p:'आपका AI दोस्त बिक्री देखकर बताता है क्या मंगाना है, किसमें मुनाफ़ा कम है, और त्योहार पर क्या चलेगा.'}
+};
+let lang = 'en';
+function t(k){ return (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k; }
+function setLang(l){
+  lang = l;
+  document.getElementById('langEn').classList.toggle('active', l==='en');
+  document.getElementById('langHi').classList.toggle('active', l==='hi');
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent = t(el.getAttribute('data-i18n')); });
+  document.getElementById('tagline').textContent = l==='hi' ? 'भारत के दुकानदारों का स्मार्ट दोस्त' : 'Smart Kirana Assistant for Bharat';
+  document.getElementById('heroTitle').textContent = l==='hi' ? 'भारत की किराना दुकानें, अब स्मार्ट.' : "India's kirana stores, now smart.";
+  document.getElementById('heroText').textContent = l==='hi'
+    ? '1.2 करोड़ से ज़्यादा स्थानीय दुकानें आज भी कागज़ी खाते और याददाश्त पर चलती हैं. DukanDost हर दुकानदार को मुफ़्त डिजिटल दोस्त देता है — स्टॉक ट्रैकिंग, तुरंत GST बिल, WhatsApp पर उधार की याद, और AI सलाह कि क्या मंगाना है और कब. कोई ट्रेनिंग नहीं चाहिए. हिन्दी और English दोनों में काम करता है.'
+    : "12 million+ local stores still run on paper khata and memory. DukanDost gives every dukandar a free digital dost — stock tracking, instant GST bills, udhaar reminders on WhatsApp, and AI tips on what to reorder and when. No training needed. Works in Hindi and English.";
+  document.getElementById('resetBtn').textContent = l==='hi' ? 'डेमो डेटा रीसेट करें' : 'Reset Demo Data';
+  renderAll();
+}
+
+// ---------- data ----------
+const LS_KEY = 'dukandost_v1';
+function seedData(){
+  const today = new Date();
+  const d = (offset)=>{ const x=new Date(today); x.setDate(x.getDate()-offset); return x.toISOString().slice(0,10); };
+  return {
+    products:[
+      {id:1,name:'Aashirvaad Atta 10kg',cat:'Groceries',price:465,cost:430,stock:18,sold:42},
+      {id:2,name:'Tata Salt 1kg',cat:'Groceries',price:28,cost:24,stock:64,sold:88},
+      {id:3,name:'Amul Milk 500ml',cat:'Dairy',price:33,cost:30,stock:40,sold:120},
+      {id:4,name:'Fortune Sunflower Oil 1L',cat:'Groceries',price:145,cost:132,stock:4,sold:35},
+      {id:5,name:'Maggi Noodles 12-pack',cat:'Snacks',price:168,cost:150,stock:22,sold:47},
+      {id:6,name:'Parle-G Biscuits 800g',cat:'Snacks',price:95,cost:82,stock:31,sold:54},
+      {id:7,name:'Tata Tea Gold 500g',cat:'Beverages',price:265,cost:238,stock:3,sold:26},
+      {id:8,name:'Surf Excel 1kg',cat:'Household',price:118,cost:104,stock:15,sold:19},
+      {id:9,name:'Colgate Toothpaste 150g',cat:'Personal Care',price:105,cost:92,stock:27,sold:23},
+      {id:10,name:'Basmati Rice 5kg',cat:'Groceries',price:549,cost:505,stock:9,sold:14},
+      {id:11,name:'Coca-Cola 750ml',cat:'Beverages',price:40,cost:34,stock:48,sold:61},
+      {id:12,name:'Haldiram Namkeen 400g',cat:'Snacks',price:99,cost:86,stock:2,sold:38},
+      {id:13,name:'Dettol Soap 125g',cat:'Personal Care',price:42,cost:36,stock:55,sold:17},
+      {id:14,name:'Toor Dal 1kg',cat:'Groceries',price:165,cost:148,stock:12,sold:29},
+      {id:15,name:'Amul Butter 100g',cat:'Dairy',price:62,cost:57,stock:20,sold:33},
+      {id:16,name:'Old Monk Mixer Soda 600ml',cat:'Beverages',price:35,cost:31,stock:44,sold:2}
+    ],
+    customers:[
+      {id:1,name:'Ramesh Gupta',phone:'9876543210',pending:1250,since:d(9)},
+      {id:2,name:'Sunita Devi',phone:'9123456780',pending:480,since:d(4)},
+      {id:3,name:'Mohd. Salim',phone:'9988776655',pending:2340,since:d(16)},
+      {id:4,name:'Priya Sharma',phone:'9001122334',pending:0,since:d(2)}
+    ],
+    bills:[
+      {id:101,date:d(0),items:[{name:'Amul Milk 500ml',qty:2,price:33},{name:'Parle-G Biscuits 800g',qty:1,price:95}],total:161,profit:19},
+      {id:100,date:d(0),items:[{name:'Aashirvaad Atta 10kg',qty:1,price:465},{name:'Tata Salt 1kg',qty:2,price:28}],total:521,profit:43},
+      {id:99,date:d(1),items:[{name:'Maggi Noodles 12-pack',qty:1,price:168},{name:'Coca-Cola 750ml',qty:3,price:40}],total:288,profit:36}
+    ],
+    history:[ {date:d(6),sales:2840},{date:d(5),sales:3120},{date:d(4),sales:2650},{date:d(3),sales:3580},{date:d(2),sales:4210},{date:d(1),sales:3890},{date:d(0),sales:682} ],
+    nextProductId:17, nextCustomerId:5, nextBillId:102
+  };
+}
+let DB;
+function loadDB(){
+  try{ const raw = localStorage.getItem(LS_KEY); DB = raw ? JSON.parse(raw) : seedData(); }
+  catch(e){ DB = seedData(); }
+  saveDB();
+}
+function saveDB(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(DB)); }catch(e){} }
+function resetDemo(){ DB = seedData(); cart = {}; saveDB(); renderAll(); toast(lang==='hi'?'डेमो डेटा रीसेट हो गया ✅':'Demo data reset ✅'); }
+
+// ---------- helpers ----------
+const inr = n => '₹' + Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
+function toast(msg){ const el=document.getElementById('toast'); el.textContent=msg; el.style.display='block'; setTimeout(()=>el.style.display='none',2600); }
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function showView(name, btn){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  renderAll();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ---------- dashboard ----------
+function todayBills(){ const today=new Date().toISOString().slice(0,10); return DB.bills.filter(b=>b.date===today); }
+function lowStockItems(){ return DB.products.filter(p=>p.stock<=5).sort((a,b)=>a.stock-b.stock); }
+function renderDash(){
+  const tb = todayBills();
+  const sales = tb.reduce((s,b)=>s+b.total,0), profit = tb.reduce((s,b)=>s+b.profit,0);
+  document.getElementById('kSales').textContent = inr(sales);
+  document.getElementById('kSalesSub').textContent = tb.length + (lang==='hi'?' बिल आज':' bills today');
+  document.getElementById('kProfit').textContent = inr(profit);
+  document.getElementById('kLow').textContent = lowStockItems().length;
+  const pend = DB.customers.reduce((s,c)=>s+c.pending,0);
+  const pendCount = DB.customers.filter(c=>c.pending>0).length;
+  document.getElementById('kUdhaar').textContent = inr(pend);
+  document.getElementById('kUdhaarSub').textContent = pendCount + (lang==='hi'?' ग्राहकों का बकाया':' customers pending');
+  // chart
+  const cv = document.getElementById('chart'), ctx = cv.getContext('2d');
+  const W=cv.width,H=cv.height; ctx.clearRect(0,0,W,H);
+  const hist = DB.history.slice(-7);
+  const max = Math.max(...hist.map(h=>h.sales), 100);
+  const bw = W/ hist.length;
+  hist.forEach((h,i)=>{
+    const bh = (h.sales/max)*(H-46);
+    ctx.fillStyle = i===hist.length-1 ? '#f59e0b' : '#128a4c';
+    ctx.fillRect(i*bw+10, H-26-bh, bw-20, bh);
+    ctx.fillStyle='#16211a'; ctx.font='11px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('₹'+h.sales.toLocaleString('en-IN'), i*bw+bw/2, H-30-bh);
+    const dt = new Date(h.date+'T00:00:00');
+    ctx.fillStyle='#5b6b60';
+    ctx.fillText(dt.toLocaleDateString('en-IN',{weekday:'short'}), i*bw+bw/2, H-8);
+  });
+  // low list
+  const low = lowStockItems();
+  document.getElementById('lowList').innerHTML = low.length
+    ? '<table>'+low.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${p.stock} ${lang==='hi'?'बचे':'left'}</td><td><span class="badge low">${lang==='hi'?'कम स्टॉक':'LOW'}</span></td></tr>`).join('')+'</table>'
+    : `<div class="empty">${lang==='hi'?'सब स्टॉक ठीक है 🎉':'All stock healthy 🎉'}</div>`;
+  // recent bills
+  const rb = DB.bills.slice(0,5);
+  document.getElementById('recentBills').innerHTML = rb.length
+    ? '<table>'+rb.map(b=>`<tr><td><b>#${b.id}</b></td><td>${b.items.reduce((s,i)=>s+i.qty,0)} ${lang==='hi'?'आइटम':'items'}</td><td>${b.date}</td><td><b>${inr(b.total)}</b></td></tr>`).join('')+'</table>'
+    : `<div class="empty">${lang==='hi'?'अभी कोई बिल नहीं':'No bills yet'}</div>`;
+  document.getElementById('dashInsights').innerHTML = insightsHTML(3);
+}
+
+// ---------- AI insights engine ----------
+function computeInsights(){
+  const out = [];
+  const low = lowStockItems();
+  // 1. Reorder by sales velocity (sold over ~30 days -> daily rate)
+  const reorder = DB.products.map(p=>{
+    const daily = p.sold/30;
+    const daysLeft = daily>0 ? p.stock/daily : 999;
+    return {...p, daily, daysLeft};
+  }).filter(p=>p.daysLeft<=4 && p.stock>0).sort((a,b)=>a.daysLeft-b.daysLeft);
+  if(reorder.length){
+    const r = reorder[0];
+    out.push({type:'alert',icon:'🚨',title: lang==='hi' ? `${r.name} खत्म होने वाला है!` : `${r.name} will finish soon!`,
+      text: lang==='hi'
+        ? `सिर्फ़ ${r.stock} पीस बचे हैं और रोज़ ~${r.daily.toFixed(1)} बिकते हैं — लगभग ${Math.max(1,Math.round(r.daysLeft))} दिन में खत्म. आज ही ${Math.ceil(r.daily*14)} पीस मंगाएं.`
+        : `Only ${r.stock} pieces left and it sells ~${r.daily.toFixed(1)}/day — stock ends in ~${Math.max(1,Math.round(r.daysLeft))} day(s). Order ${Math.ceil(r.daily*14)} pieces today.`});
+  }
+  if(low.length>1){
+    out.push({type:'warn',icon:'📦',title: lang==='hi' ? `${low.length} आइटम कम स्टॉक में हैं` : `${low.length} items are low on stock`,
+      text: low.map(p=>`${p.name} (${p.stock})`).join(', ') + (lang==='hi'?' — एक साथ ऑर्डर करने से डिलीवरी खर्च बचेगा.':' — order together to save delivery cost.')});
+  }
+  // 2. Margin warnings
+  const thin = DB.products.filter(p=> p.price>0 && ((p.price-p.cost)/p.price*100) < 10 && p.sold>=10);
+  if(thin.length){
+    const m = thin[0]; const pct = ((m.price-m.cost)/m.price*100).toFixed(1);
+    out.push({type:'warn',icon:'💸',title: lang==='hi' ? `${m.name} में मुनाफ़ा बहुत कम है` : `${m.name} earns very little`,
+      text: lang==='hi'
+        ? `मुनाफ़ा सिर्फ़ ${pct}% है. कीमत ₹${Math.ceil(m.price*1.05)} करने या सस्ता सप्लायर ढूंढने पर सोचें — यह आइटम अच्छा बिकता है (${m.sold} पीस).`
+        : `Margin is only ${pct}%. Consider pricing at ₹${Math.ceil(m.price*1.05)} or a cheaper supplier — it sells well (${m.sold} pieces).`});
+  }
+  // 3. Dead stock
+  const dead = DB.products.filter(p=>p.sold<=3 && p.stock>=15);
+  if(dead.length){
+    const d0 = dead[0]; const locked = d0.stock*d0.cost;
+    out.push({type:'warn',icon:'🐢',title: lang==='hi' ? `${d0.name} में पैसा फंसा है` : `Money stuck in ${d0.name}`,
+      text: lang==='hi'
+        ? `${d0.stock} पीस पड़े हैं, सिर्फ़ ${d0.sold} बिके. ${inr(locked)} फंसा है. 10% छूट या कॉम्बो ऑफर से निकालें.`
+        : `${d0.stock} pieces sitting, only ${d0.sold} sold. ${inr(locked)} is locked. Clear it with a 10% discount or a combo offer.`});
+  }
+  // 4. Udhaar risk
+  const risky = DB.customers.filter(c=>c.pending>0).sort((a,b)=>a.since.localeCompare(b.since))[0];
+  if(risky){
+    const days = Math.round((Date.now()-new Date(risky.since+'T00:00:00').getTime())/86400000);
+    out.push({type: days>=14?'alert':'warn',icon:'📒',title: lang==='hi' ? `${risky.name} का ${inr(risky.pending)} बकाया है` : `${risky.name} owes ${inr(risky.pending)}`,
+      text: lang==='hi'
+        ? `${days} दिन हो गए. उधार खाते में जाकर WhatsApp पर विनम्र याद भेजें — रिश्ता भी बना रहेगा, पैसा भी आएगा.`
+        : `${days} days pending. Send a polite WhatsApp reminder from the Udhaar Khata — keeps the relationship, brings the money.`});
+  }
+  // 5. Best seller opportunity
+  const best = [...DB.products].sort((a,b)=>b.sold-a.sold)[0];
+  if(best){
+    out.push({type:'good',icon:'🏆',title: lang==='hi' ? `${best.name} आपकी स्टार है` : `${best.name} is your star item`,
+      text: lang==='hi'
+        ? `${best.sold} पीस बिके — सबसे ज़्यादा. इसे हमेशा स्टॉक में रखें और काउंटर के पास रखें, बिक्री और बढ़ेगी.`
+        : `${best.sold} pieces sold — your top seller. Always keep it in stock and place it near the counter to sell even more.`});
+  }
+  // 6. Festival / seasonal tip by month
+  const month = new Date().getMonth()+1;
+  const seasonal = {
+    12:{en:'December demand: dry fruits, cakes, coffee and party snacks sell more around Christmas & New Year. Stock up this week.',hi:'दिसंबर की मांग: क्रिसमस और नए साल के आसपास ड्राई फ्रूट्स, केक, कॉफ़ी और पार्टी स्नैक्स ज़्यादा चलते हैं. इस हफ़्ते स्टॉक बढ़ाएं.'},
+    10:{en:'Festive season: diyas, sweets, dry fruits and gift packs see a big jump. Order 2 weeks early.',hi:'त्योहारी सीज़न: दीये, मिठाई, ड्राई फ्रूट्स और गिफ्ट पैक की मांग बढ़ती है. 2 हफ़्ते पहले ऑर्डर करें.'},
+    11:{en:'Festive season: diyas, sweets, dry fruits and gift packs see a big jump. Order 2 weeks early.',hi:'त्योहारी सीज़न: दीये, मिठाई, ड्राई फ्रूट्स और गिफ्ट पैक की मांग बढ़ती है. 2 हफ़्ते पहले ऑर्डर करें.'},
+    4:{en:'Summer is coming: cold drinks, ice-cream, ORS and glucose stock will move fast.',hi:'गर्मी आ रही है: कोल्ड ड्रिंक, आइसक्रीम, ORS और ग्लूकोज़ तेज़ बिकेगा.'},
+    5:{en:'Peak summer: cold drinks, ice-cream and ORS sell fast. Keep the fridge full.',hi:'तेज़ गर्मी: कोल्ड ड्रिंक, आइसक्रीम और ORS तेज़ बिकेगा. फ्रिज भरा रखें.'},
+    6:{en:'Monsoon: tea, pakora ingredients (besan, oil) and umbrellas/rain covers pick up.',hi:'बारिश का मौसम: चाय, पकोड़े का सामान (बेसन, तेल) और छाते की मांग बढ़ती है.'},
+    7:{en:'Monsoon: tea, pakora ingredients (besan, oil) and umbrellas/rain covers pick up.',hi:'बारिश का मौसम: चाय, पकोड़े का सामान (बेसन, तेल) और छाते की मांग बढ़ती है.'}
+  };
+  const s = seasonal[month] || {en:'Keep daily-use items (milk, atta, salt, tea) always in stock — they bring customers in, and customers buy more.',hi:'रोज़मर्रा के आइटम (दूध, आटा, नमक, चाय) हमेशा स्टॉक में रखें — यही ग्राहक लाते हैं, और ग्राहक और भी खरीदता है.'};
+  out.push({type:'good',icon:'🎉',title: lang==='hi'?'मौसमी सलाह':'Seasonal tip',text: lang==='hi'?s.hi:s.en});
+  return out;
+}
+function insightsHTML(limit){
+  const list = computeInsights().slice(0, limit||99);
+  if(!list.length) return `<div class="empty">${lang==='hi'?'सब बढ़िया चल रहा है 🎉':'Everything looks great 🎉'}</div>`;
+  return list.map(i=>`<div class="insight ${i.type==='alert'?'alert':i.type==='warn'?'warn':''}"><div class="ic">${i.icon}</div><div><b>${esc(i.title)}</b><p>${esc(i.text)}</p></div></div>`).join('');
+}
+function renderAI(){
+  document.getElementById('aiInsights').innerHTML = insightsHTML(99);
+  const top = [...DB.products].sort((a,b)=>b.sold-a.sold).slice(0,5);
+  document.getElementById('topSellers').innerHTML = '<table>'+top.map((p,i)=>`<tr><td>${i+1}.</td><td><b>${esc(p.name)}</b></td><td>${p.sold} ${lang==='hi'?'बिके':'sold'}</td><td>${inr(p.sold*p.price)}</td></tr>`).join('')+'</table>';
+  const slow = [...DB.products].sort((a,b)=>a.sold-b.sold).slice(0,5);
+  document.getElementById('slowMovers').innerHTML = '<table>'+slow.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${p.sold} ${lang==='hi'?'बिके':'sold'}</td><td>${p.stock} ${lang==='hi'?'स्टॉक में':'in stock'}</td></tr>`).join('')+'</table>';
+}
+
+// ---------- stock ----------
+function renderStock(){
+  const q = (document.getElementById('stockSearch').value||'').toLowerCase();
+  const f = document.getElementById('stockFilter').value;
+  let list = DB.products.filter(p=>p.name.toLowerCase().includes(q));
+  if(f==='low') list = list.filter(p=>p.stock<=5);
+  document.getElementById('stockBody').innerHTML = list.length ? list.map(p=>{
+    const margin = p.price>0 ? ((p.price-p.cost)/p.price*100) : 0;
+    const st = p.stock===0 ? `<span class="badge low">${lang==='hi'?'खत्म':'OUT'}</span>` : p.stock<=5 ? `<span class="badge low">${lang==='hi'?'कम':'LOW'}</span>` : `<span class="badge ok">${lang==='hi'?'ठीक':'OK'}</span>`;
+    return `<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.cat)}</td><td>${inr(p.price)}</td><td><span class="badge ${margin<10?'warn':'ok'}">${margin.toFixed(1)}%</span></td>
+    <td><button class="qtybtn" onclick="changeStock(${p.id},-1)">−</button> <b>${p.stock}</b> <button class="qtybtn" onclick="changeStock(${p.id},1)">+</button></td>
+    <td>${st}</td><td><button class="btn danger small" onclick="deleteProduct(${p.id})">✕</button></td></tr>`;
+  }).join('') : `<tr><td colspan="7"><div class="empty">${lang==='hi'?'कोई आइटम नहीं मिला':'No items found'}</div></td></tr>`;
+}
+function addProduct(){
+  const name = document.getElementById('pName').value.trim();
+  const price = parseFloat(document.getElementById('pPrice').value);
+  const cost = parseFloat(document.getElementById('pCost').value);
+  const stock = parseInt(document.getElementById('pStock').value);
+  if(!name || isNaN(price) || isNaN(cost) || isNaN(stock)){ toast(lang==='hi'?'सभी जानकारी भरें ⚠️':'Please fill all fields ⚠️'); return; }
+  DB.products.push({id:DB.nextProductId++, name, cat:document.getElementById('pCat').value, price, cost, stock, sold:0});
+  saveDB(); renderAll();
+  ['pName','pPrice','pCost','pStock'].forEach(id=>document.getElementById(id).value='');
+  toast((lang==='hi'?'आइटम जुड़ गया: ':'Item added: ')+name+' ✅');
+}
+function changeStock(id, delta){
+  const p = DB.products.find(x=>x.id===id); if(!p) return;
+  p.stock = Math.max(0, p.stock+delta); saveDB(); renderAll();
+}
+function deleteProduct(id){
+  const p = DB.products.find(x=>x.id===id); if(!p) return;
+  if(!confirm((lang==='hi'?'हटाएं? ':'Delete ')+p.name+'?')) return;
+  DB.products = DB.products.filter(x=>x.id!==id); delete cart[id]; saveDB(); renderAll();
+  toast(lang==='hi'?'आइटम हट गया':'Item deleted');
+}
+
+// ---------- billing ----------
+let cart = {};
+function renderBillItems(){
+  const q = (document.getElementById('billSearch').value||'').toLowerCase();
+  const list = DB.products.filter(p=>p.name.toLowerCase().includes(q));
+  document.getElementById('billItems').innerHTML = list.length ? '<table>'+list.map(p=>`
+    <tr><td><b>${esc(p.name)}</b><br><small style="color:var(--muted)">${inr(p.price)} • ${p.stock} ${lang==='hi'?'स्टॉक':'in stock'}</small></td>
+    <td style="text-align:right"><button class="qtybtn" onclick="cartChange(${p.id},-1)">−</button> <b>${cart[p.id]||0}</b> <button class="qtybtn" onclick="cartChange(${p.id},1)">+</button></td></tr>`).join('')+'</table>'
+    : `<div class="empty">${lang==='hi'?'कोई आइटम नहीं मिला':'No items found'}</div>`;
+  renderBillBox();
+}
+function cartChange(id, delta){
+  const p = DB.products.find(x=>x.id===id); if(!p) return;
+  const next = (cart[id]||0)+delta;
+  if(next<0) return;
+  if(next>p.stock){ toast(lang==='hi'?'स्टॉक से ज़्यादा नहीं जोड़ सकते ⚠️':'Cannot add more than stock ⚠️'); return; }
+  if(next===0) delete cart[id]; else cart[id]=next;
+  renderBillItems();
+}
+function cartTotals(){
+  let total=0, profit=0, count=0; const items=[];
+  Object.keys(cart).forEach(id=>{
+    const p = DB.products.find(x=>x.id==id); if(!p) return;
+    const qty = cart[id];
+    total += p.price*qty; profit += (p.price-p.cost)*qty; count += qty;
+    items.push({name:p.name, qty, price:p.price});
+  });
+  return {total, profit, count, items};
+}
+function renderBillBox(){
+  const {total, count, items} = cartTotals();
+  const gst = total - (total/1.05);
+  const cgst = gst/2;
+  const today = new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+  document.getElementById('billBox').innerHTML = `
+    <div style="text-align:center"><b style="font-size:18px">DukanDost Store</b><br><small style="color:var(--muted)">${lang==='hi'?'बिल':'Bill'} #${DB.nextBillId} • ${today}</small></div>
+    <hr style="border:none;border-top:1px dashed var(--line);margin:10px 0">
+    ${items.length ? items.map(i=>`<div class="row"><span>${esc(i.name)} × ${i.qty}</span><span>${inr(i.price*i.qty)}</span></div>`).join('')
+      : `<div class="empty">${lang==='hi'?'कार्ट खाली है — बाईं ओर से आइटम जोड़ें':'Cart is empty — add items from the left'}</div>`}
+    <div class="row" style="color:var(--muted)"><span>CGST (2.5%)</span><span>${inr(cgst)}</span></div>
+    <div class="row" style="color:var(--muted)"><span>SGST (2.5%)</span><span>${inr(cgst)}</span></div>
+    <div class="row total"><span>${lang==='hi'?'कुल':'TOTAL'} (${count} ${lang==='hi'?'आइटम':'items'})</span><span>${inr(total)}</span></div>
+    <div style="text-align:center;margin-top:8px"><small style="color:var(--muted)">${lang==='hi'?'धन्यवाद! फिर आइए 🙏':'Thank you! Visit again 🙏'}</small></div>`;
+}
+function saveBill(){
+  const {total, profit, items} = cartTotals();
+  if(!items.length){ toast(lang==='hi'?'पहले आइटम जोड़ें ⚠️':'Add items first ⚠️'); return; }
+  Object.keys(cart).forEach(id=>{
+    const p = DB.products.find(x=>x.id==id); if(!p) return;
+    p.stock -= cart[id]; p.sold += cart[id];
+  });
+  const today = new Date().toISOString().slice(0,10);
+  DB.bills.unshift({id:DB.nextBillId++, date:today, items, total, profit});
+  const h = DB.history.find(x=>x.date===today);
+  if(h) h.sales += total; else DB.history.push({date:today, sales:total});
+  cart = {}; saveDB(); renderAll();
+  toast((lang==='hi'?'बिल सेव हो गया! कुल ':'Bill saved! Total ')+inr(total)+' ✅');
+}
+function clearCart(){ cart={}; renderBillItems(); }
+
+// ---------- khata ----------
+function renderKhata(){
+  const total = DB.customers.reduce((s,c)=>s+c.pending,0);
+  document.getElementById('khataTotal').textContent = '• ' + (lang==='hi'?'कुल बकाया: ':'Total pending: ') + inr(total);
+  document.getElementById('khataBody').innerHTML = DB.customers.length ? DB.customers.map(c=>{
+    const days = Math.round((Date.now()-new Date(c.since+'T00:00:00').getTime())/86400000);
+    const msg = encodeURIComponent(`Namaste ${c.name} ji 🙏 Aapka DukanDost par ${inr(c.pending)} udhaar baki hai. Kripya jald bhugtan karein. Dhanyavaad!`);
+    const wa = c.pending>0 ? `<a class="wa" target="_blank" href="https://wa.me/91${c.phone}?text=${msg}">WhatsApp</a>` : '';
+    const pay = c.pending>0 ? `<button class="btn small" onclick="payUdhaar(${c.id})">${lang==='hi'?'भुगतान मिला':'Mark Paid'}</button>` : `<span class="badge ok">${lang==='hi'?'साफ़':'CLEAR'}</span>`;
+    const add = `<button class="btn ghost small" onclick="addUdhaar(${c.id})">+ ${lang==='hi'?'उधार':'Udhaar'}</button>`;
+    return `<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.phone)}</td><td><b>${inr(c.pending)}</b></td><td>${c.pending>0 ? days+(lang==='hi'?' दिन':' days') : '—'}</td><td><div style="display:flex;gap:6px;flex-wrap:wrap">${wa}${pay}${add}</div></td></tr>`;
+  }).join('') : `<tr><td colspan="5"><div class="empty">${lang==='hi'?'कोई ग्राहक नहीं':'No customers yet'}</div></td></tr>`;
+}
+function addCustomer(){
+  const name = document.getElementById('cName').value.trim();
+  const phone = document.getElementById('cPhone').value.trim();
+  const amt = parseFloat(document.getElementById('cAmt').value);
+  if(!name || !/^[6-9]\d{9}$/.test(phone) || isNaN(amt)){ toast(lang==='hi'?'सही नाम, 10-अंक मोबाइल और राशि भरें ⚠️':'Enter name, valid 10-digit mobile and amount ⚠️'); return; }
+  DB.customers.push({id:DB.nextCustomerId++, name, phone, pending:amt, since:new Date().toISOString().slice(0,10)});
+  saveDB(); renderAll();
+  ['cName','cPhone','cAmt'].forEach(id=>document.getElementById(id).value='');
+  toast((lang==='hi'?'ग्राहक जुड़ गया: ':'Customer added: ')+name+' ✅');
+}
+function payUdhaar(id){
+  const c = DB.customers.find(x=>x.id===id); if(!c) return;
+  const amt = prompt((lang==='hi'?'कितना भुगतान मिला? (₹) — बकाया: ':'Payment received (₹) — pending: ')+c.pending, c.pending);
+  if(amt===null) return;
+  const v = parseFloat(amt);
+  if(isNaN(v)||v<=0){ toast(lang==='hi'?'सही राशि भरें ⚠️':'Enter a valid amount ⚠️'); return; }
+  c.pending = Math.max(0, c.pending - v);
+  if(c.pending===0) c.since = new Date().toISOString().slice(0,10);
+  saveDB(); renderAll();
+  toast(lang==='hi'?'भुगतान दर्ज हो गया ✅':'Payment recorded ✅');
+}
+function addUdhaar(id){
+  const c = DB.customers.find(x=>x.id===id); if(!c) return;
+  const amt = prompt((lang==='hi'?'नया उधार कितना? (₹)':'New udhaar amount (₹)'), '');
+  if(amt===null) return;
+  const v = parseFloat(amt);
+  if(isNaN(v)||v<=0){ toast(lang==='hi'?'सही राशि भरें ⚠️':'Enter a valid amount ⚠️'); return; }
+  if(c.pending===0) c.since = new Date().toISOString().slice(0,10);
+  c.pending += v; saveDB(); renderAll();
+  toast(lang==='hi'?'उधार जुड़ गया ✅':'Udhaar added ✅');
+}
+
+// ---------- init ----------
+function renderAll(){ renderDash(); renderStock(); renderBillItems(); renderKhata(); renderAI(); }
+loadDB();
+renderAll();
+</script>
+</body>
+</html>
